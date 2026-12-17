@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>终极样板总成 · Elinar Curios 交互预览</title>
+<style>
+* { box-sizing:border-box; }
+:root {
+    color-scheme:dark;
+    --cyan:#68f4ed; --violet:#c4a4ff; --muted:#97adc7; --text:#e6efff;
+    --line:#344661; --nums:"Cascadia Mono",Consolas,monospace;
+    --cut:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px));
+}
+body {
+    margin:0; overflow:hidden; color:var(--text); background:#08101e;
+    font:20px/1.25 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+    user-select:none; -webkit-tap-highlight-color:transparent;
+}
+button,input { font:inherit; color:inherit; }
+button {
+    border:none; background:none; padding:0; cursor:pointer; touch-action:manipulation;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px; position:relative;
+}
+button:disabled { cursor:default; opacity:.36; }
+button:not(:disabled):hover { filter:brightness(1.24); }
+button:focus-visible { outline:2px solid #fff; outline-offset:-3px; z-index:2; }
+input { min-width:0; outline:0; border:none; background:transparent; user-select:text; }
+input::placeholder { color:#8295af; }
+b,strong,.num { font-family:var(--nums); font-variant-numeric:tabular-nums; }
+b { color:var(--cyan); }
+[hidden] { display:none !important; }
+svg { flex:none; vertical-align:middle; pointer-events:none; }
+.icon { width:25px; height:25px; }
+#foundry { position:fixed; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); filter:blur(5px); }
+#stage {
+    position:fixed; left:50%; top:50%; width:1166px; height:1104px;
+    transform:translate(-50%,-50%) scale(var(--scale, .7));
+}
+#machine { position:relative; height:1044px; filter:drop-shadow(0 14px 25px #000c) drop-shadow(0 0 3px #000); }
+#chassis { position:absolute; inset:0; width:100%; height:100%; }
+header {
+    position:absolute; top:17px; left:18px; right:18px; height:105px;
+    display:flex; align-items:center; padding:0 28px 0 20px; gap:20px;
+    background:linear-gradient(100deg,#1b2544,#14213b 26%,#10203988 50%,#161d38 80%,#222741);
+    border-bottom:2px solid #536483; box-shadow:0 5px #070e1a;
+    clip-path:polygon(0 13px,13px 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%);
+}
+#traces { position:absolute; inset:0; width:100%; height:100%; mask-image:linear-gradient(to right,transparent 37%,black 43% 71%,transparent 79%); }
+#core { width:86px; height:90px; filter:drop-shadow(0 0 12px #8c5bf588); }
+h1 { position:relative; margin:0; font-size:38px; font-weight:800; letter-spacing:3px; color:#f5f6ff; text-shadow:0 4px 0 #080c1a; }
+h1 small { display:block; margin-top:5px; font:600 15px Bahnschrift,Arial,sans-serif; letter-spacing:2.7px; color:#b9b6ff; text-shadow:0 2px 1px #090e1c; }
+#total { position:relative; margin-left:auto; text-align:right; }
+#total div { color:#bbcbe3; letter-spacing:2px; font-size:18px; }
+#total strong { font-size:32px; color:var(--cyan); }
+#total span { font:23px var(--nums); color:#adbedb; }
+#total i { width:8px; height:8px; display:inline-block; background:var(--cyan); margin:0 9px 3px; box-shadow:0 0 9px #44ffff; }
+main { position:absolute; top:137px; left:38px; display:grid; grid-template-columns:280px calc(var(--columns) * 54px) 280px; gap:22px; height:878px; }
+.panel {
+    position:relative; background:linear-gradient(145deg,#1a283e,#111c2e 80%);
+    border:2px solid #3d506c; box-shadow:0 3px 0 #040b16, inset 0 2px 0 #253752;
+}
+h2 { font-size:22px; font-weight:700; margin:0; display:flex; align-items:center; gap:10px; letter-spacing:1px; }
+h2 .icon { color:var(--cyan); }
+.heading { display:flex; align-items:center; justify-content:space-between; height:55px; padding:0 15px; border-bottom:2px solid #344560; }
+.stat { color:#a7bad2; font:19px var(--nums); letter-spacing:-.6px; }
+.stat strong { color:#ecf6ff; font-size:21px; }
+.key {
+    background:linear-gradient(#344864,#263751); border:2px solid #506987; border-bottom-color:#17273e;
+    box-shadow:inset 0 2px 0 #8294b144,0 2px 1px #070d19; border-radius:4px;
+    min-width:40px; height:40px; color:#e3f2ff;
+}
+.key:not(:disabled):hover { border-color:#a0ccff; }
+.key:not(:disabled):active { box-shadow:inset 0 3px 3px #070d19; transform:translateY(1px); }
+.primary {
+    color:#89fff3; background:linear-gradient(#1b515e,#143846);
+    border-color:#45b3b8; border-bottom-color:#247078; box-shadow:inset 0 0 12px #269aab40,0 2px 2px #030913;
+}
+#rail { display:flex; flex-direction:column; min-height:0; }
+.search {
+    flex:none; margin:12px; display:flex; gap:8px; height:43px; align-items:center; padding:0 10px;
+    background:#0d1626; border:2px solid #2e425e; box-shadow:inset 0 2px 3px #090f1c; color:#94aac6;
+}
+.search:focus-within { border-color:#56b8ce; }
+.search input { color:#dbeaff; font-size:18px; flex:1; }
+.search .icon { width:21px; }
+#tabs {
+    position:relative; flex:1; overflow-y:auto; padding:0 9px 0 12px; scrollbar-width:thin;
+    scrollbar-color:#6084aa #0a1626; overscroll-behavior:contain; z-index:1;
+}
+#tabs p { text-align:center; color:#a7bdd5; font-size:18px; }
+.tab-row { position:relative; margin-bottom:6px; }
+.tab {
+    display:grid; grid-template-columns:48px 1fr; grid-template-rows:30px 22px; align-content:center;
+    align-items:center; column-gap:9px; row-gap:4px; padding:10px 25px 10px 11px; position:relative;
+    width:100%; background:#1e2c43; height:78px;
+    border:1px solid #344866; border-left:4px solid #465a78; text-align:left;
+}
+.tab[aria-selected=true] { background:linear-gradient(100deg,#204955,#163142); border-color:#46a8af; border-left-color:var(--cyan); }
+.tab[aria-selected=true]:not(.deletable):after { content:""; position:absolute; right:10px; border:7px solid transparent; border-left-color:var(--cyan); border-right:0; }
+.tab.deletable { padding-right:51px; }
+.delete-tab {
+    position:absolute; right:9px; top:20px; width:38px; height:38px; z-index:2;
+    color:#ffa8aa; border:1px solid #a35b6c; border-radius:4px; background:#43283b;
+}
+.delete-tab .icon { width:22px; height:22px; }
+.delete-tab:hover { background:#6e3042; border-color:#ff99a8; }
+.tab .number { font:600 20px var(--nums); color:#aebfd8; }
+.tab[aria-selected=true] .number { color:var(--cyan); }
+.tab .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:bold; font-size:20px; }
+.tab .sub { color:#b9cfe1; font:17px var(--nums); }
+.tab .chip { display:flex; align-items:center; font:16px var(--nums); gap:4px; color:#b2a0df; }
+.chip .icon { width:17px; height:17px; }
+#stencil { position:absolute; width:100%; height:288px; bottom:94px; pointer-events:none; opacity:.72; }
+#addTab { height:53px; margin:14px 12px; flex:none; font-weight:bold; }
+#center { position:relative; }
+#strip { height:43px; display:flex; align-items:center; gap:15px; margin-bottom:12px; }
+#strip h2 .icon { color:var(--violet); }
+#pager { margin-left:auto; display:flex; gap:5px; }
+#jump { min-width:122px; font:20px var(--nums); }
+#jump b { color:#e2d2ff; }
+#jump .icon { width:16px; }
+#addPage { width:46px; margin-left:6px; }
+#patterns,.slots { display:grid; position:relative; grid-template-columns:repeat(var(--columns),54px); background:#0b1020; }
+#patterns { outline:3px solid #485571; box-shadow:0 0 0 6px #080e1a; }
+.cell {
+    width:54px; height:54px; padding:2px; position:relative;
+    background:linear-gradient(145deg,#17243a,#24324a);
+    box-shadow:inset 3px 3px #080f1c, inset -2px -2px #455976, inset 0 0 13px #06091d55;
+    border:1px solid #101a29;
+}
+#patterns .cell {
+    padding:0; border:none; overflow:hidden;
+    background:radial-gradient(#17233e,#090f21 72%);
+    box-shadow:inset 0 0 0 1px #37415e,inset 0 3px 9px 2px #030611;
+}
+.pattern-face,.pattern-turn { position:absolute; inset:0; pointer-events:none; }
+.pattern-face {
+    display:flex; align-items:center; justify-content:center; border:1px solid #101a29;
+    background:linear-gradient(145deg,#202742,#292f4c);
+    box-shadow:inset 3px 3px #0a0e1e,inset -2px -2px #505b7c,inset 0 0 10px #0c0a2844;
+}
+.pattern-face:empty::before {
+    content:""; width:29px; height:29px; background:var(--ghost) center/contain no-repeat; opacity:.22;
+}
+.pattern-face:not(:empty)::after { content:""; position:absolute; left:4px; top:4px; height:5px; width:5px; background:#dbbaff; box-shadow:0 0 5px #ae81ff; }
+/* A 4px thick tile rotates inside each fixed, clickable socket. */
+.pattern-turn { transform-style:preserve-3d; }
+.pattern-turn .pattern-face { backface-visibility:hidden; transform:translateZ(2px); }
+.pattern-turn .pattern-face:last-child { transform:rotate3d(var(--axis),180deg) translateZ(2px); }
+.pattern-turn::before {
+    content:""; position:absolute; inset:0; margin:auto; width:4px;
+    transform:rotate3d(var(--axis),var(--edge)) translateZ(27px);
+    background:linear-gradient(to right,#4b5d82,#a2bde1,#576c96,#38496e);
+}
+.pattern-turn.vertical::before {
+    width:auto; height:4px; background:linear-gradient(#4b5d82,#a2bde1,#576c96,#38496e);
+}
+.cell:not(:disabled):hover,.cell:focus-visible { outline:2px solid #9dfaff; outline-offset:-3px; z-index:1; }
+.cell .qty { position:absolute; right:4px; bottom:1px; color:white; font:bold 17px var(--nums); text-shadow:2px 2px 0 #070715,-1px -1px 0 #000,0 1px 3px black; }
+.sprite { width:46px; height:46px; image-rendering:pixelated; pointer-events:none; filter:drop-shadow(1px 2px 1px #0007); }
+#bagHead { height:57px; display:flex; align-items:center; justify-content:space-between; padding:7px 0 0; }
+#bagHead span { display:inline-flex; align-items:center; gap:7px; font-size:17px; color:#9eb5d2; }
+#bagHead .icon { width:23px; }
+#bag { width:max-content; margin:auto; box-shadow:0 0 0 3px #40516c,0 0 0 6px #0a1120; }
+#bag .cell:nth-child(n+28) { margin-top:10px; box-shadow:inset 3px 3px #101622,inset -2px -2px #546881,inset 0 0 12px #070b19aa; background:#283b51; }
+#bag .mini { position:absolute; right:1px; bottom:0; pointer-events:none; }
+#bag .mini .sprite { display:block; width:28px; height:28px; }
+#bag .cell[aria-pressed=true] { outline:3px solid var(--cyan); outline-offset:-3px; background:#1b454f; }
+#hint.holding { color:var(--cyan); }
+#settings { display:flex; flex-direction:column; gap:18px; }
+#config { height:480px; }
+#config .heading button { color:#b4d0e4; font:20px var(--nums); gap:8px; }
+#rename .icon { width:20px; color:var(--cyan); }
+.label { color:#c3d2e9; font-size:19px; margin:10px 18px 7px; }
+#circuit { justify-content:flex-start; width:240px; margin:0 18px; height:63px; gap:14px; background:#0f1b2d; border:2px solid #3f5570; }
+#circuit .icon:last-child { margin-left:auto; margin-right:12px; color:#a4c6e0; }
+#circuit .cell { display:flex; align-items:center; justify-content:center; margin-left:2px; }
+#circuit .cell .icon { width:34px; height:34px; color:#566f94; margin:0; }
+#circuitHint { color:#849ab6; font-size:16px; margin:4px 18px 0; }
+#shared {
+    width:max-content; margin:18px auto 0;
+    outline:2px solid #475f79; box-shadow:0 0 0 8px #0b1321;
+}
+#shared:before {
+    content:""; position:absolute; inset:-11px; pointer-events:none;
+    background:linear-gradient(#88f0e7,#88f0e7) left top,linear-gradient(#88f0e7,#88f0e7) right bottom;
+    background-size:21px 21px; background-repeat:no-repeat; mask:linear-gradient(black,black) content-box,linear-gradient(black,black); mask-composite:exclude; padding:3px;
+}
+#controls { flex:1; display:flex; flex-direction:column; }
+#controls .heading { height:54px; }
+#controls .heading .icon { color:var(--violet); }
+#actions { display:grid; grid-auto-rows:1fr; flex:1; gap:9px; padding:15px; }
+#actions button {
+    height:auto; min-height:0; justify-content:flex-start; padding:0 12px; gap:12px; font-size:20px;
+    background:linear-gradient(#2c405a,#22344c); border-color:#425874; border-bottom-color:#101e30;
+}
+#actions .icon { width:28px; height:28px; color:#bea2ff; }
+#actions .switch { margin-left:auto; width:32px; background:#0a1a26; height:16px; box-shadow:0 1px 1px #6587a8; padding:3px; }
+#actions .switch:before { display:block; content:""; background:#8394ac; height:10px; width:12px; }
+#actions [aria-pressed=true] .switch:before { background:var(--cyan); box-shadow:0 0 7px #23f8d6; margin-left:auto; }
+#actions #return .icon { color:#69ddd5; }
+#actions #double .icon { color:#ffd294; }
+#order span { margin-left:auto; color:#cfb1ff; font-size:17px; }
+footer {
+    position:absolute; inset:auto 25px 0; color:#bccde4; font-size:18px; height:55px; display:flex;
+    align-items:center; gap:18px; text-shadow:1px 1px 3px #000;
+}
+#hint { margin-right:auto; display:flex; align-items:center; gap:10px; }
+#hint .icon { color:var(--cyan); }
+footer button { padding:6px 10px; border:1px solid #526583; background:#101a2bea; font-size:18px; }
+footer button .icon { width:20px; }
+footer button[aria-pressed=true] { border-color:#4fdccf; color:var(--cyan); }
+
+#shade { position:absolute; inset:0 0 60px; z-index:4; display:grid; place-items:center; background:#030710b8; clip-path:var(--cut); }
+#dialog {
+    min-width:360px; max-width:680px; padding:22px; border:3px solid #6b82a5; background:#16243a;
+    box-shadow:0 0 0 5px #0a101d,0 20px 65px #000c,inset 0 1px #b5d1ff;
+}
+#dialog h2 { color:var(--cyan); margin-bottom:18px; }
+#dialog h2 button { margin-left:auto; }
+#dialog .choices { display:grid; grid-template-columns:repeat(5,64px); gap:7px; }
+#dialog .choices button { height:54px; font:22px var(--nums); }
+#dialog .choices [aria-pressed=true] { color:var(--cyan); border-color:var(--cyan); }
+#dialog p { line-height:1.55; color:#c5d3ec; font-size:19px; margin:10px 0; }
+#dialog .row { display:flex; gap:12px; }
+#dialog input { background:#0d1727; border:2px solid #6480a1; padding:0 12px; }
+#dialog .primary { padding:0 15px; }
+#dialog.encoder {
+    width:910px; max-width:none; padding:0; border-color:#8095b3;
+    background:linear-gradient(125deg,#1e2d45,#101b2d 70%);
+    box-shadow:0 0 0 4px #08111f,0 0 0 6px #405675,0 16px 50px #000c;
+}
+#shade:has(.encoder) { background:#020815ce; clip-path:none; }
+#stage:has(.encoder) footer { visibility:hidden; }
+#dialog.encoder h2 {
+    height:64px; padding:0 20px; margin:0; border-bottom:2px solid #47607e;
+    background:linear-gradient(110deg,#31375f,#192742 50%,#13263d); font-size:25px; color:white;
+}
+.encoder h2>.icon { color:var(--violet); }
+.encoder h2 small { color:#aec1dd; font:18px var(--nums); margin-left:13px; }
+#formats { display:grid; grid-template-columns:repeat(3,1fr); margin:16px 22px; gap:10px; }
+#formats .key { height:50px; color:#c8d7ee; font-weight:bold; }
+#formats .key[aria-pressed=true] {
+    background:linear-gradient(#315569,#163948); color:var(--cyan);
+    border-color:#6acbc9; box-shadow:inset 0 -3px #56e5dc,0 0 10px #39b8bb28;
+}
+#formats .icon { height:23px; width:23px; }
+#recipeLayout {
+    display:grid; grid-template-columns:1fr 120px 1fr; align-items:center;
+    justify-items:center; margin:0 22px; padding:14px 18px 20px; min-height:288px;
+    border:2px solid #384b67; box-shadow:inset 0 3px 10px #02061499;
+    background:radial-gradient(ellipse at center,#26325288,transparent 76%),
+        linear-gradient(#405d8520 1px,transparent 1px) 50% 50%/27px 27px,
+        linear-gradient(90deg,#405d8520 1px,transparent 1px) 50% 50%/27px 27px,#0c1525;
+}
+#recipeLayout[data-mode=ultimate] { grid-template-columns:512px 106px 1fr; }
+.recipe-side { --accent:var(--cyan); min-width:184px; }
+#outputs { --accent:var(--violet); }
+.side-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:13px; gap:12px; }
+.side-title strong { font:700 21px "Microsoft YaHei UI",sans-serif; color:var(--accent); }
+.side-title span { font:18px var(--nums); color:#afc3db; }
+.side-title b { color:var(--accent); }
+.recipe-window { display:flex; align-items:stretch; justify-content:center; gap:14px; }
+.recipe-grid {
+    display:grid; grid-template-columns:repeat(var(--width),54px); width:max-content; background:#0c1422;
+    outline:2px solid #49607d; box-shadow:0 0 0 5px #070f1e;
+}
+.recipe-grid.scrollable {
+    height:540px; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain;
+    scroll-snap-type:y mandatory;
+}
+.recipe-grid.scrollable .cell { scroll-snap-align:start; }
+#outputs .cell { background:linear-gradient(145deg,#21243e,#353554); }
+.recipe-grid .cell:not(:disabled):hover { outline-color:var(--accent); }
+.recipe-grid .cell:empty:hover:before { content:"+"; color:var(--accent); font:26px var(--nums); }
+.recipe-grid .qty { font-size:16px; }
+.recipe-grid.single { margin:23px auto; outline-color:#9a84cc; box-shadow:0 0 0 6px #101328,0 0 0 8px #594774,0 0 30px #9271f04d; }
+.recipe-grid.single,.recipe-grid.single .cell { width:100px; height:100px; }
+.recipe-grid.single .sprite { width:80px; height:80px; }
+.recipe-grid.single .cell:empty::before { content:"+"; color:#a692cf; font:32px var(--nums); }
+.single-output { display:block; height:26px; margin-top:6px; text-align:center; color:#c1b2df; font-size:18px; }
+.recipe-flow { width:100%; color:var(--cyan); filter:drop-shadow(0 0 7px #6af6ff55); }
+#dialog input.row-scroll {
+    writing-mode:vertical-lr; direction:ltr; appearance:none; padding:0; margin:0;
+    width:22px; height:540px; border:2px solid #3a4f6b; background:#0a1221; cursor:ns-resize;
+    accent-color:var(--accent); touch-action:none;
+}
+.row-scroll::-webkit-slider-thumb {
+    appearance:none; width:18px; height:124px; border:2px solid var(--accent);
+    background:repeating-linear-gradient(var(--accent) 0 2px,transparent 2px 5px) center/10px 17px no-repeat,#34516b;
+}
+.row-scroll:focus-visible { outline:2px solid var(--accent); }
+.row-range { display:flex; align-items:center; justify-content:space-between; font:16px var(--nums); color:#adbed9; margin-top:10px; }
+.row-range button { color:var(--accent); font:16px "Microsoft YaHei UI",sans-serif; }
+#neiPreview {
+    position:absolute; top:100%; left:25px; right:25px; height:55px; display:flex;
+    align-items:center; justify-content:space-between; font-size:18px; color:#bccde4;
+}
+#neiPreview button { padding:6px 12px; border:1px solid #568791; background:#102430; color:var(--cyan); }
+#slotEdit { position:absolute; inset:0; z-index:3; display:grid; place-items:center; background:#030718aa; }
+#slotEdit form { padding:20px; border:2px solid #6588a8; background:#16243a; box-shadow:0 10px 25px #000b; }
+#slotEdit h3 { margin:0 0 15px; color:var(--cyan); font-size:21px; }
+#slotEdit select { height:40px; color:var(--text); background:#0d1727; font:inherit; border:2px solid #6480a1; }
+#slotEdit input { width:100px; height:40px; font:20px var(--nums); }
+#slotEdit label { margin-left:15px; }
+#slotEdit .row { margin-top:18px; justify-content:flex-end; }
+#slotEdit button { padding:0 14px; }
+#writeActions { margin-top:16px; border-top:2px solid #394e6a; background:#111d31; display:flex; align-items:center; padding:14px 22px; gap:12px; }
+#writeActions button { padding:0 18px; height:46px; }
+#writeStatus { font-size:17px; margin-right:auto; color:#b3c5da; }
+#blankStock {
+    display:grid; grid-template-columns:36px auto; column-gap:8px; align-items:center;
+    height:46px; padding:2px 10px 2px 5px; white-space:nowrap; font-size:15px; line-height:18px;
+    border:2px solid #425c78; background:#0b1526; box-shadow:inset 0 2px 5px #020818;
+    color:#b6cde5; font-variant-numeric:tabular-nums;
+}
+#blankStock .sprite { grid-row:span 2; width:36px; height:36px; }
+#blankStock b { color:var(--cyan); font:bold 20px/20px var(--nums); }
+#blankStock.empty { border-color:#bd696e; }
+#blankStock.empty b, #writeStatus.warning { color:#ffa4a4; }
+#writeActions .primary { min-width:164px; font-weight:bold; }
+#writeActions #resetRecipe { color:#ffc5c5; }
+#tooltip {
+    z-index:12; position:fixed; pointer-events:none; background:#0c091df7; color:#bfcfe6;
+    font-size:16px; padding:10px 14px; white-space:pre-line; line-height:1.6;
+    border:2px solid #7864c1; box-shadow:0 0 0 2px #090616,0 6px 14px #0007;
+}
+#tooltip::first-line { color:#f5e4ff; font-weight:bold; }
+#notice {
+    position:absolute; z-index:6; top:125px; left:50%; transform:translateX(-50%);
+    white-space:nowrap; border:2px solid #63b6c2; color:#adfffa; background:#0e2032f7;
+    box-shadow:0 4px 15px #000d; padding:12px 18px; pointer-events:none;
+}
+@media (max-width:650px) { #tooltip { font-size:13px; } }
+</style>
+</head>
+<body>
+<canvas id="foundry" aria-hidden="true"></canvas>
+<div id="stage">
+<div id="machine">
+<svg id="chassis" viewBox="0 0 1220 990" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="titanium" x2="0" y2="1">
+      <stop stop-color="#d2ddef"/><stop offset=".02" stop-color="#7d92ac"/><stop offset=".16" stop-color="#344863"/>
+      <stop offset=".49" stop-color="#5a698a"/><stop offset=".53" stop-color="#35445e"/><stop offset=".88" stop-color="#293b59"/>
+      <stop offset=".98" stop-color="#617692"/><stop offset="1" stop-color="#acbcdb"/>
+    </linearGradient>
+    <linearGradient id="light"><stop stop-color="#7353d5"/><stop offset=".5" stop-color="#f3dcff"/><stop offset="1" stop-color="#7353d5"/></linearGradient>
+    <g id="top">
+      <path fill="#14223b" d="M131 2h134l-12 13H119zM955 2h134l12 13H967zM447 2h326l-12 13H459z"/>
+      <path fill="url(#light)" d="M470 5h280l-6 6H476z"/>
+      <path stroke="#5391ab" stroke-width="3" d="M137 8h110M973 8h110"/>
+      <path stroke="#314863" stroke-width="5" d="M280 3l-10 10m21-10-10 10m21-10-10 10M940 3l10 10m-21-10 10 10m-21-10 10 10"/>
+    </g>
+    <g id="side" stroke="#0a1426" stroke-width="4">
+      <path fill="#263751" d="M2 228l13 15v504L2 762z"/>
+      <path d="M9 270v102m0 246v102" stroke-width="8"/>
+      <path d="M9 270v102m0 246v102" stroke="#72faff" stroke-width="4"/>
+      <path stroke="#536f8e" d="M4 471h9m-9 12h9m-9 12h9m-9 12h9m-9 12h9"/>
+    </g>
+    <g id="rivet" stroke="#18263d" stroke-width="2.5">
+      <path fill="#97a9bd" d="M-4-7H4L7-4V4L4 7H-4L-7 4V-4Z"/><path d="M-4 4 4-4"/>
+    </g>
+  </defs>
+  <path fill="url(#titanium)" stroke="#081120" stroke-width="4" d="M32 2H1188L1218 32V958L1188 988H32L2 958V32Z"/>
+  <path fill="#101a2b" stroke="#253a54" stroke-width="4" d="M34 16H1186L1204 34V956L1186 974H34L16 956V34Z"/>
+  <use href="#top"/><use href="#top" transform="translate(0,990) scale(1,-1)"/>
+  <use href="#side"/><use href="#side" transform="translate(1220,0) scale(-1,1)"/>
+  <use href="#rivet" x="20" y="20"/><use href="#rivet" x="1200" y="20"/>
+  <use href="#rivet" x="20" y="970"/><use href="#rivet" x="1200" y="970"/>
+</svg>
+<header>
+    <canvas id="traces" width="2368" height="210" aria-hidden="true"></canvas>
+    <svg id="core" viewBox="0 0 88 94" aria-hidden="true">
+      <defs>
+        <linearGradient id="crystal" x1="0" x2="1" y2="1"><stop stop-color="#6ffaff"/><stop offset=".5" stop-color="#9675ff"/><stop offset="1" stop-color="#5627cf"/></linearGradient>
+        <g id="layer" stroke-linejoin="round" stroke-width="2">
+          <path d="M4 25 44 4 84 25V36L44 58 4 36Z" fill="#322270" stroke="#b59aff"/>
+          <path d="M4 25 44 47 84 25 44 4Z" fill="url(#crystal)" stroke="#e5dcff"/>
+          <path d="M12 34 38 48M50 48 76 34" stroke="#4afafa" stroke-width="3"/>
+        </g>
+      </defs>
+      <use href="#layer" y="32"/><use href="#layer" y="16"/><use href="#layer"/>
+      <path d="M15 25 44 10 73 25 44 40Z" fill="#291d62" stroke="#dcd3ff" stroke-width="2"/>
+      <path d="M27 25 44 16 61 25 44 34Z" fill="#9eebff" stroke="#bd95ff" stroke-width="3"/>
+      <path d="M35 25 44 20 53 25 44 30Z" fill="white"/>
+    </svg>
+    <h1>终极样板总成<small>ULTIMATE CRAFTING INPUT BUFFER</small></h1>
+    <div id="total"><div><i></i>已装样板</div><strong id="allCount">0</strong><span> / 230,400</span></div>
+</header>
+<main>
+    <section id="rail" class="panel">
+        <div class="heading"><h2><i data-i="stack"></i>页签</h2><div class="stat"><strong id="tabCount">1</strong> / 128</div></div>
+        <label class="search"><i data-i="search"></i><input type="search" id="search" aria-label="搜索页签" placeholder="搜索名称或编号"></label>
+        <div id="tabs" role="tablist" aria-label="页签列表" aria-orientation="vertical"></div>
+        <canvas id="stencil" width="552" height="576" aria-hidden="true"></canvas>
+        <button class="key primary" id="addTab"><i data-i="plus"></i>新建页签</button>
+    </section>
+    <section id="center">
+        <div id="strip">
+            <h2 data-tip="每页 9 列 × 10 行，共 90 格"><i data-i="pattern"></i>样板格</h2>
+            <span class="stat"><strong id="pageCount">0</strong> / 90</span>
+            <div id="pager">
+                <button class="key" id="prev" aria-label="上一页"><i data-i="left"></i></button>
+                <button class="key" id="jump" aria-label="选择样板页"></button>
+                <button class="key" id="next" aria-label="下一页"><i data-i="right"></i></button>
+                <button class="key primary" id="addPage" aria-label="新建样板页"><i data-i="plus"></i></button>
+            </div>
+        </div>
+        <div id="patterns" aria-label="样板格，9 列 10 行"></div>
+        <div id="bagHead">
+            <h2><i data-i="bag"></i>物品栏</h2>
+            <span data-tip="预览物品&#10;选择物品，再点击对应的空槽放置。"><i data-i="pointer"></i>点击选取物品</span>
+        </div>
+        <div id="bag" class="slots" aria-label="示例物品栏"></div>
+    </section>
+    <aside id="settings">
+        <section id="config" class="panel">
+            <div class="heading"><h2><i data-i="chip"></i>页签配置</h2>
+                <button id="rename" data-tip="重命名当前页签"><span id="activeId"></span><i data-i="pen"></i></button>
+            </div>
+            <div class="label">虚拟编程电路板</div>
+            <button id="circuit" aria-label="虚拟编程电路板"></button>
+            <div id="circuitHint">滚轮切换 · Shift + 左键选择</div>
+            <div class="label">共享物品</div>
+            <div id="shared" class="slots" aria-label="共享物品，4 行 4 列"></div>
+        </section>
+        <section id="controls" class="panel">
+            <div class="heading"><h2><i data-i="tune"></i>总成控制</h2></div>
+            <div id="actions">
+                <button class="key" id="optimize"><i data-i="bolt"></i>样板优化<i class="switch"></i></button>
+                <button class="key" id="terminal"><i data-i="screen"></i>终端显示<i class="switch"></i></button>
+                <button class="key" id="return" data-tip="返还 AE&#10;将内部缓存材料退回 AE 网络。&#10;保留样板、虚拟电路和共享物品。"><i data-i="export"></i>返还 AE</button>
+                <button class="key" id="double" data-tip="双倍样板 · 仅处理样板&#10;左键 ×2　右键 ÷2&#10;普通点击 · 当前样板页&#10;按住 Shift · 当前页签的全部样板页"><i data-i="twice"></i>双倍样板</button>
+                <button class="key" id="order" hidden><i data-i="order"></i>配方顺序<span></span></button>
+            </div>
+        </section>
+    </aside>
+</main>
+</div>
+<footer>
+    <div id="hint"><i data-i="mouse"></i><span id="hintText"></span></div>
+    <button id="turnMotion" aria-pressed="true" data-tip="控制本预览的翻页动画，独立于系统设置。&#10;点「示例布局」即可看效果。"><i data-i="turn"></i><span>翻页动画 · 开</span></button>
+    <button id="demo" data-tip="切换示例布局并预览翻页效果&#10;128 个页签，第一个页签有 20 页。&#10;再次点击可回到自己的布局。"><i data-i="stack"></i><span>示例布局</span></button>
+    <button id="proxy" data-tip="模拟从样板输入镜像打开&#10;GTNH 2.9.2 额外显示配方顺序。"><i data-i="mirror"></i>镜像入口</button>
+    <button id="help" data-tip="操作说明 · F1"><i data-i="help"></i>操作说明</button>
+</footer>
+<div id="shade" hidden><section id="dialog" role="dialog" aria-labelledby="dialogTitle" aria-modal="true"></section></div>
+<div id="notice" hidden role="status"></div>
+</div>
+<div id="tooltip" hidden></div>
+<template id="encoderTemplate">
+    <div id="formats" role="group" aria-label="样板类型"></div>
+    <div id="recipeLayout">
+        <section class="recipe-side" id="inputs" aria-label="样板输入"></section>
+        <svg class="recipe-flow" viewBox="0 0 120 56" aria-hidden="true">
+            <path stroke="#4e7398" fill="none" stroke-width="2" d="M4 13h17l15 15H4m0 15h17l15-15M85 28h29m-29 0 15-15h14M85 28l15 15h14"/>
+            <path stroke="currentColor" stroke-width="6" fill="none" d="M39 13l15 15-15 15M55 13l15 15-15 15"/>
+            <path stroke="#bea1ff" stroke-width="6" fill="none" d="M71 13l15 15-15 15"/>
+        </svg>
+        <section class="recipe-side" id="outputs" aria-label="样板输出"></section>
+    </div>
+    <div id="writeActions">
+        <button class="key" id="resetRecipe">清空</button>
+        <span id="writeStatus" role="status"></span>
+        <div id="blankStock" role="status" aria-atomic="true" data-tip="AE 主网中的空白样板 · 所有页签共用&#10;写入新样板消耗 1 张，清空已写入的样板归还 1 张。">
+            <img class="sprite" alt="" draggable="false">
+            <span>AE 空白样板</span>
+            <b id="blankCount"></b>
+        </div>
+        <button class="key" id="cancelRecipe">取消</button>
+        <button class="key primary" id="writeRecipe"></button>
+    </div>
+    <div id="neiPreview">
+        <span>左键编辑单格 · 右键清空 · Shift + 左键复制或粘贴</span>
+        <button id="neiExample" data-tip="在预览中模拟 NEI 一次填入当前格式的示例配方">模拟 NEI 填入</button>
+    </div>
+    <div id="slotEdit" hidden>
+        <form>
+            <h3 id="slotTitle"></h3>
+            <select id="slotItem" aria-label="示例物品"></select>
+            <label>数量 <input id="amount" type="number" min="1" max="1024" required></label>
+            <div class="row">
+                <button type="button" class="key" id="cancelSlot">取消</button>
+                <button class="key primary" type="submit">确定</button>
+            </div>
+        </form>
+    </div>
+</template>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function fit() {
+    const scale = Math.min((innerWidth - 16) / $('stage').offsetWidth, (innerHeight - 18) / $('stage').offsetHeight, 1.65);
+    $('stage').style.setProperty('--scale', scale);
+}
+fit();
+window.addEventListener('resize',fit);
+const symbols = {
+    matrix:'M3 3h18v18H3ZM9 3v18m6-18v18M3 9h18M3 15h18',
+    stack:'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12M2 17 12 22 22 17',
+    turn:'M3 10V5h5M3 10a9 9 0 0 1 17-2M21 14v5h-5M21 14a9 9 0 0 1-17 2',
+    search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M16 16l6 6',
+    plus:'M12 3v18M3 12h18', left:'M15 5 8 12l7 7', right:'M9 5l7 7-7 7', down:'M5 9l7 7 7-7',
+    trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+    pattern:'M3 3H17L21 7V21H3ZM7 3v7h9V3M7 20v-6h10v6M12 6h1',
+    bag:'M8 6V3h8v3M4 8l2-2h12l2 2v13H4ZM8 20v-7h8v7M11 16h2',
+    pointer:'M5 3 21 13 14 14 11 21Z', pen:'M3 21l1-6L17 2l5 5-13 13ZM14 5l5 5',
+    chip:'M5 5h14v14H5ZM9 9h6v6H9ZM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3',
+    tune:'M2 6h4m4 0h12M6 4h4v4H6ZM2 17h12m4 0h4m-8-2h4v4h-4Z',
+    bolt:'M13 2 4 14h7l-1 8 10-13h-8Z',
+    screen:'M2 4h20v13H2ZM8 21h8m-4-4v4M6 9l2 2-2 2m5 0h4',
+    export:'M9 7V3h12v18H9v-4M15 12H2m5-5-5 5 5 5',
+    twice:'M2 9l7 7m0-7-7 7m11-7V7h8v5h-8v5h8',
+    order:'M3 5h12M3 11h9M3 17h6M18 9v12m-4-4 4 4 4-4',
+    mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',
+    mirror:'M3 3h13v13H3ZM20 8h1v13H8v-1', close:'M5 5l14 14M5 19 19 5',
+    help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9c0-4 6-4 6 0 0 2-3 2-3 5m0 3v.1'
+};
+const icon = name => '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1"><path d="'+symbols[name]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(el => el.outerHTML = icon(el.dataset.i));
+$('patterns').style.setProperty('--ghost', 'url("data:image/svg+xml,'+encodeURIComponent(icon('pattern').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#afa9dc'))+'")');
+// Draw the casing details and the out-of-focus machine room locally.
+function backdrop() {
+    let seed = 4817;
+    function rand() { seed = seed*16807 % 2147483647; return seed/2147483647; }
+    const canvas = $('foundry');
+    canvas.width = 1280; canvas.height = 800;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d1828'; ctx.fillRect(0,0,1280,800);
+    for(let i=-1;i<=10;i++) for(let j=-1;j<=5;j++) {
+        const x=i*137-40,y=j*137-50;
+        function block(dx,dy,w,h,col) { ctx.fillStyle=col; ctx.fillRect(x+dx,y+dy,w,h); }
+        block(0,0,133,133,'#324156'); block(8,8,117,117,'#172339');
+        block(14,14,105,105,rand()>.5?'#273148':'#241f3e');
+        if(rand()<.46) {
+            block(20,20,93,93,'#0c1420');
+            for(let k=0;k<6;k++) block(24,24+k*15,85,7,'#344860');
+            block(12,0,9,132,rand()<.5?'#6e51bb':'#2f7298');
+            block(101,28,8,8,'#00f5dc');
+        } else {
+            block(39,39,55,55,'#121831'); block(47,47,39,39,'#573883');
+            block(52,52,29,29,'#242047'); block(60,60,13,13,'#bb8cff');
+        }
+    }
+    const vignette = ctx.createRadialGradient(650,320,40,660,280,910);
+    vignette.addColorStop(0,'#07122677'); vignette.addColorStop(1,'#020718db');
+    ctx.fillStyle=vignette; ctx.fillRect(0,0,1280,800);
+
+    const c=$('traces').getContext('2d');
+    c.scale(2,2);
+    const glow=c.createRadialGradient(656,52,1,656,52,254);
+    glow.addColorStop(0,'#6546cb9c'); glow.addColorStop(.48,'#46349355'); glow.addColorStop(1,'#16223b00');
+    c.fillStyle=glow; c.fillRect(340,0,650,105);
+    for(let i=0;i<310;i++) {
+        c.fillStyle='rgba(175,208,255,'+rand()*.65+')';
+        c.fillRect(380+rand()*560,rand()*105,1.5,1.5);
+    }
+    // Paired signal traces lead to a layered, isometric array.
+    for(const dir of [1,-1]) {
+        c.save(); c.translate(656,53); c.scale(dir,1);
+        for(let i=-5;i<=5;i++) {
+            const y=i*6, dy=(i<0?-1:1)*(15+rand()*20), x=60+rand()*118;
+            const end=Math.min(dir===1?274:222,x+Math.abs(dy)+30+rand()*70);
+            const col=i%3===0?'#64e9ff':'#c1a1ff';
+            c.strokeStyle=c.fillStyle=col; c.lineWidth=1.35; c.globalAlpha=.26+rand()*.53;
+            c.beginPath(); c.moveTo(13,y); c.lineTo(x,y); c.lineTo(x+Math.abs(dy),y+dy); c.lineTo(end,y+dy); c.stroke();
+            c.fillRect(end-2,y+dy-2,4,4);
+            c.shadowBlur=8; c.shadowColor=col; c.fillRect(24+rand()*(x-30),y-1.5,9,3); c.shadowBlur=0;
+        }
+        c.restore();
+    }
+    function diamond(g,x,y,r,fill,stroke) {
+        g.fillStyle=fill; g.strokeStyle=stroke; g.beginPath();
+        g.moveTo(x-r,y); g.lineTo(x,y-r/2); g.lineTo(x+r,y); g.lineTo(x,y+r/2); g.closePath(); g.fill(); g.stroke();
+    }
+    c.save(); c.translate(656,53);
+    for(let k=3;k>=-3;k--) {
+        const r=45-Math.abs(k)*5;
+        diamond(c,0,k*9,r,'#312367da',k%2?'#ba90ff':'#5fcefa');
+        if(k===-3) diamond(c,0,k*9,r*.68,'#6a4bc2','#d6c1ff');
+    }
+    c.restore();
+    const s=$('stencil').getContext('2d');
+    s.scale(2,2); s.translate(138,144);
+    s.lineWidth=1.3;
+    for(let i=-6;i<=6;i++) for(const dir of [-1,1]){
+        s.strokeStyle='#384f6a66'; s.beginPath();
+        s.moveTo(-135*dir,-67+i*17); s.lineTo(135*dir,67+i*17); s.stroke();
+    }
+    for(let i=2;i>=-2;i--) {
+        diamond(s,0,18*i,87,'#132137ed','#344e6c');
+        diamond(s,0,18*i-4,87,'#1b3047d9','#456384');
+        diamond(s,0,18*i-4,67,'#12233b99','#436787');
+    }
+    diamond(s,0,-40,45,'#1a324b','#59849e');
+    diamond(s,0,-40,28,'#2e516e','#5182a8');
+    for(let i=0;i<48;i++) {
+        s.fillStyle='#527ba766'; s.fillRect((rand()-.5)*171,-rand()*106,3,3);
+    }
+}
+backdrop();
+
+// Original 16px sample sprites. Pattern slots show their output, as in the GT GUI.
+function pixelSprite(shape, light, mid, dark) {
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=16;
+    const g=tile.getContext('2d');
+    const colors=['#101326',dark,mid,light,'#f6f9ff','#facc68','#47386e','#8e82fe','#92ffff'];
+    function rect(x,y,w,h,n) { g.fillStyle=colors[n]; g.fillRect(x,y,w,h); }
+    function draw(rows) {
+        rows.forEach((row,y)=>[...row].forEach((p,x)=>{ if(p!=='.') rect(x,y,1,1,Number(p)); }));
+    }
+    if(shape==='card'||shape==='blank') {
+        draw(['................','..00000000000...','..043333333230..','..036666666630..',
+              '..036777778630..','..036788887630..','..036788887620..','..036677776620..',
+              '..033333333320..','..022222222210..','..022111111220..','..022133331220..',
+              '..022144441210..','..011111111110..','..005055055000..','................']);
+        if(shape==='blank') { rect(4,3,8,5,1); rect(5,4,6,3,2); }
+    } else if(shape==='chip') {
+        rect(1,2,14,12,0); rect(2,3,12,10,2); rect(3,4,10,8,1);
+        for(let k=3;k<14;k+=3){rect(k,1,1,4,5);rect(k,11,1,4,5);}
+        rect(4,4,8,8,0); rect(5,5,6,6,3); rect(6,6,5,5,2); rect(7,7,2,2,4);
+    } else if(shape==='gear') {
+        for(let x=0;x<16;x++) for(let y=0;y<16;y++) {
+            const a=Math.abs(x-7.5), b=Math.abs(y-7.5), r=Math.hypot(a,b);
+            const edge=a<2||b<2||Math.abs(a-b)<3 ? 7.7:5.7;
+            if(r<edge&&r>2.1) rect(x,y,1,1,r>edge-1||r<3.1?0:r<4?1:x+y<14?3:2);
+        }
+    } else if(shape==='gem') {
+        draw(['................','......00000.....','.....0344330....','....034433220...',
+            '...03443322210..','..034433222210..','..033332222210..','..033322221110..',
+            '..032222211110..','..03222211110...','..0322211110....','...02211110.....',
+            '....011110......','.....0000.......','................','................']);
+    } else {
+        draw(['................','................','................','........000000..',
+              '.......03444330.','......034333220.','.....0343332210.','....03433322110.',
+              '...03433322110..','..03433322110...','.03333322110....','.0222222110.....',
+              '.011111110......','..0000000.......','................','................']);
+    }
+    return tile.toDataURL();
+}
+const items = [
+    ['铜锭','ingot','ffd099','ec874d','934127'], ['钢锭','ingot','e3f6ff','8eabc3','4a6179'],
+    ['金锭','ingot','fff495','ffbb29','ca6911'], ['钛齿轮','gear','ffd8ff','b594d9','745d99'],
+    ['处理器','chip','65ffb7','29b699','147571'], ['蓝宝石','gem','8ef8ff','429cf5','2846a3'],
+    ['运算电路','chip','ecb5ff','b165f3','462989'], ['红宝石','gem','ffb6cc','f24d75','a91e51'],
+    ['精密齿轮','gear','fff7c3','f9bc51','c0762b'], ['钨钢齿轮','gear','e0f5ff','80abc3','29678b'],
+    ['铱锭','ingot','fff6f2','ffd5de','b587a3'], ['绿宝石','gem','bcffb1','45db90','198668'],
+    ['编程电路板','chip','fffdb7','ffe05f','c9841b'], ['存储电路','chip','8deaff','1f9cea','0c5395'],
+    ['下界石英','gem','fffffe','e6c5c4','846064'], ['紫水晶','gem','f3d9ff','ba8eff','6740b9']
+];
+const sprites=items.map(([name,shape,...palette])=>pixelSprite(shape,...palette.map(v=>'#'+v)));
+const patternSprite=pixelSprite('card','#eee4ff','#a29be5','#514781');
+const blankSprite=pixelSprite('blank','#ecf6ff','#9fb5cd','#516680');
+function sprite(src) { return '<img class="sprite" alt="" draggable="false" src="'+src+'">'; }
+
+// Prototype state is session-only. Pages store just the occupied cells.
+const MAX_TABS=128, MAX_PAGES=20, COLUMNS=9, ROWS=10, SIZE=COLUMNS*ROWS;
+const SHARED_SIDE=4, SHARED_SIZE=SHARED_SIDE*SHARED_SIDE;
+$('stage').style.setProperty('--columns', COLUMNS);
+$('shared').style.setProperty('--columns', SHARED_SIDE);
+const tabId = index => String(index+1).padStart(3,'0');
+function makeTab(name='') {
+    return {name, circuit:0, shared:Array(SHARED_SIZE).fill(null), page:0, pages:[new Map()]};
+}
+function makeLayout() {
+    return {tabs:[makeTab()], active:0, optimize:true, terminal:true, order:0, pending:0, pick:null, blankPatterns:64};
+}
+const mine=makeLayout();
+let example, state=mine, fromProxy=false;
+const current=()=>state.tabs[state.active];
+const tabName=n=>state.tabs[n].name || '页签 '+(n+1);
+const visible=()=>current().pages[current().page];
+const occupied=t=>t.pages.reduce((sum,p)=>sum+p.size,0);
+function canDeleteTab(t) {
+    return state.tabs.length>1 && t.circuit===0 && t.shared.every(item=>item===null) && occupied(t)===0;
+}
+function deleteTab(t) {
+    const n=state.tabs.indexOf(t);
+    if(n<0 || !canDeleteTab(t)) return;
+    const name=tabName(n);
+    state.tabs.splice(n,1);
+    if(n<state.active || state.active===state.tabs.length) state.active--;
+    $('search').value='';
+    render(true);
+    tell('已删除空页签「'+name+'」');
+}
+// A newly created page can stay empty while it is being edited. Page 1 is permanent.
+function emptyExtraPage(t) { return t.page>0 && t.pages[t.page].size===0; }
+function discardEmptyPage(t) {
+    if(!emptyExtraPage(t)) return false;
+    t.pages.splice(t.page,1);
+    t.page--;
+    return true;
+}
+function makeExample() {
+    const s=makeLayout();
+    const names=['合金冶炼','精密电路','晶体生长','零件加工','流体处理','晶圆切割','线缆挤压','矿石粉碎'];
+    s.pending=64;
+    s.tabs=Array.from({length:MAX_TABS},(_,n)=>{
+        const t=makeTab(names[n]);
+        t.circuit=(n*7+4)%25;
+        t.shared[0]=n%items.length;
+        if(n===0) { t.shared[1]=3; t.shared[SHARED_SIDE]=4; t.shared[SHARED_SIDE+1]=11; }
+        t.pages=Array.from({length:n===0?MAX_PAGES:1+n%4},(_,p)=>{
+            const data=new Map();
+            const count=n===0&&p===0?38:1+(n*23+p*13)%SIZE;
+            for(let i=0;i<count;i++) data.set(i,{item:(n+p+i)%items.length,qty:2**((i*5+n+p)%6)});
+            return data;
+        });
+        return t;
+    });
+    return s;
+}
+const tip=$('tooltip');
+let tipTimer, noticeTimer;
+function hideTip() { clearTimeout(tipTimer); tip.hidden=true; }
+function tell(message) {
+    hideTip(); clearTimeout(noticeTimer);
+    $('notice').textContent=message; $('notice').hidden=false;
+    noticeTimer=setTimeout(()=>$('notice').hidden=true,1850);
+}
+function showTip(event) {
+    hideTip();
+    const el=event.target.closest('[data-tip]');
+    if(!el||event.pointerType==='touch') return;
+    const x=event.clientX, y=event.clientY;
+    tipTimer=setTimeout(()=>{
+        if(!el.isConnected||!el.matches(':hover')||!el.dataset.tip) return;
+        tip.textContent=el.dataset.tip; tip.hidden=false;
+        tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-8,x+16))+'px';
+        tip.style.top=(y+tip.offsetHeight+26<innerHeight?y+18:Math.max(5,y-tip.offsetHeight-14))+'px';
+    },270);
+}
+document.addEventListener('pointerover',showTip);
+document.addEventListener('pointerout',hideTip);
+document.addEventListener('pointerdown',hideTip);
+document.addEventListener('wheel',hideTip);
+function key(label, click) {
+    const el=document.createElement('button');
+    el.type='button'; el.className='key'; el.textContent=label; el.onclick=click;
+    return el;
+}
+function setPressed(id,value) { $(id).setAttribute('aria-pressed',String(value)); }
+function renderList(reveal) {
+    const list=$('tabs'), before=list.scrollTop, query=$('search').value.trim().toLowerCase();
+    const frag=document.createDocumentFragment();
+    let matches=0;
+    state.tabs.forEach((t,n)=>{
+        const name=tabName(n);
+        if(query && !name.toLowerCase().includes(query) && !tabId(n).includes(query)) return;
+        matches++;
+        const row=document.createElement('div');
+        row.className='tab-row';
+        const tab=key('',()=>switchTab(n));
+        tab.className='tab'; tab.role='tab'; tab.dataset.n=n; tab.tabIndex=n===state.active?0:-1;
+        tab.setAttribute('aria-selected',String(n===state.active));
+        tab.innerHTML='<span class="number">'+tabId(n)+'</span><span class="name"></span>'+
+            '<span class="chip">'+icon('chip')+(t.circuit||'–')+'</span><span class="sub">'+occupied(t).toLocaleString('en-US')+' / 1,800</span>';
+        tab.querySelector('.name').textContent=name;
+        tab.dataset.tip=name+'\n样板页 '+t.pages.length+' / 20　电路 '+(t.circuit||'未设置')+'\n双击重命名';
+        row.append(tab);
+        if(canDeleteTab(t)) {
+            tab.classList.add('deletable');
+            const remove=key('',()=>deleteTab(t));
+            remove.className='delete-tab';
+            remove.innerHTML=icon('trash');
+            describe(remove,'删除空页签「'+name+'」');
+            row.append(remove);
+        }
+        frag.append(row);
+    });
+    if(!matches) {
+        const empty=document.createElement('p'); empty.textContent='没有匹配的页签'; frag.append(empty);
+    }
+    list.replaceChildren(frag); list.scrollTop=before;
+    $('stencil').hidden=matches>3;
+    if(reveal) list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function cells(id,count,onPick,onClear) {
+    const buttons=Array.from({length:count},(_,i)=>{
+        const el=key('',()=>onPick(i));
+        el.className='cell';
+        el.oncontextmenu=e=>{e.preventDefault();onClear?.(i);};
+        return el;
+    });
+    $(id).append(...buttons);
+    return buttons;
+}
+function describe(el,text) {
+    el.dataset.tip=text;
+    el.setAttribute('aria-label',text.split('\n')[0]);
+}
+const patterns=cells('patterns',SIZE,i=>put(i,true));
+const shared=cells('shared',SHARED_SIZE,i=>put(i,false),i=>setShared(i,null));
+const bag=cells('bag',36,chooseItem,()=>select(null));
+const samples=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,null,null,...Array(9).fill(null),1,2,4,5,7,9,11,12,13];
+function chooseItem(i) {
+    if(samples[i]===null||state.pick===i) return select(null);
+    select(i);
+}
+function select(index) {
+    state.pick=index;
+    bag.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+    $('hintText').textContent=index===null?'左键编写或编辑样板 · 滚轮翻页':
+        items[samples[index]][0]+(index<9?'样板 · 点击样板格放入':' · 点击共享槽放入')+' · Esc 取消';
+    $('hintText').parentElement.classList.toggle('holding',index!==null);
+}
+bag.forEach((el,i)=>{
+    const item=samples[i];
+    if(item===null) {el.setAttribute('aria-label','空物品栏');return;}
+    const pattern=i<9;
+    el.innerHTML=pattern?sprite(patternSprite)+'<span class="mini">'+sprite(sprites[item])+'</span>':sprite(sprites[item]);
+    describe(el,(pattern?'已编码样板 · ':'')+items[item][0]+'\n点击选取，再点击'+(pattern?'样板格':'共享物品槽')+'放入。');
+});
+function stackIcon(stack) {
+    return stack?sprite(sprites[stack.item])+(stack.qty>1?'<span class="qty">'+stack.qty+'</span>':''):'';
+}
+// This is a motion preview. Keep playback under its own control even with OS animations off.
+let turnsEnabled=true;
+const activeTurns=new Map();
+let lastGrid;
+function gridTransition(tab,page) {
+    // Use page identity: deleting an empty page can change the remaining page numbers.
+    const old=lastGrid;
+    lastGrid={layout:state,tab,page,tabIndex:state.active,pageIndex:tab.page};
+    if(!old || old.page===page || !turnsEnabled) return null;
+    hideTip();
+    const vertical=old.tab!==tab;
+    const delta=vertical?state.active-old.tabIndex:tab.page-old.pageIndex;
+    const direction=old.layout!==state ? (state===mine?-1:1) : (delta<0?-1:1);
+    const axis=vertical?'1,0,0':'0,1,0';
+    const angle=vertical?180*direction:-180*direction;
+    // Recess the tile before turning so even the nearest edge stays inside its socket.
+    const frames=[[0,2,0],[.22,31,0],[.50,38,.5],[.78,31,1],[1,2,1]].map(([offset,depth,turn])=>({
+        offset, transform:'perspective(165px) translateZ(-'+depth+'px) rotate3d('+axis+','+angle*turn+'deg)',
+        easing:offset===.22?'ease-in':offset===.5?'ease-out':'ease-in-out'
+    }));
+    // All 90 tiles share the same timing, independent of row, column and direction.
+    return {vertical,axis,angle,frames,timing:{duration:160,fill:'both'}};
+}
+function drawPattern(el,stack,transition) {
+    const face=document.createElement('span');
+    face.className='pattern-face';
+    face.innerHTML=stackIcon(stack);
+    let front=el.firstElementChild;
+    const running=activeTurns.get(el);
+    if(running) {
+        const {motion,angle}=running;
+        const beforeHalf=motion.effect.getComputedTiming().progress<.5;
+        // A fast wheel scroll can update a still-hidden back without restarting the turn.
+        if(transition?.angle===angle && beforeHalf) {
+            front.lastElementChild.replaceWith(face);
+            return;
+        }
+        motion.cancel();
+        activeTurns.delete(el);
+        front=beforeHalf?front.firstElementChild:front.lastElementChild;
+    }
+    if(!transition || !front) return el.replaceChildren(face);
+    const {vertical,axis,angle,frames,timing}=transition;
+    const tile=document.createElement('span');
+    tile.className=vertical?'pattern-turn vertical':'pattern-turn';
+    tile.style.setProperty('--axis',axis);
+    tile.style.setProperty('--edge',(-angle/2)+'deg');
+    tile.append(front,face);
+    el.replaceChildren(tile);
+    const motion=tile.animate(frames,timing);
+    activeTurns.set(el,{motion,angle});
+    motion.onfinish=()=>{
+        if(tile.parentNode!==el) return;
+        activeTurns.delete(el);
+        el.replaceChildren(tile.lastElementChild);
+    };
+}
+function refreshSlots() {
+    const page=visible(), transition=gridTransition(current(),page);
+    patterns.forEach((el,i)=>{
+        const value=page.get(i), label='样板格 '+(i+1)+' · 第 '+(Math.floor(i/COLUMNS)+1)+' 行，第 '+(i%COLUMNS+1)+' 列';
+        drawPattern(el,value,transition);
+        el.classList.toggle('filled',!!value);
+        const recipe=value?.recipe;
+        const details=recipe?formats[recipe.mode].name+' · '+recipe.inputs.size+' 入 / '+recipe.outputs.size+' 出\n':'';
+        describe(el,value?items[value.item][0]+' × '+value.qty+'\n'+details+label+'\n左键编辑':label+'\n左键编写样板');
+    });
+    shared.forEach((el,i)=>{
+        const v=current().shared[i], label='共享槽 '+(i+1);
+        el.innerHTML=v===null?'':sprite(sprites[v]);
+        describe(el,(v===null?label:items[v][0]+' · '+label)+'\n本页签的全部样板页共用'+(v===null?'':'\n右键取出'));
+    });
+}
+function render(reveal=false,updateTabs=true) {
+    const t=current();
+    $('tabCount').textContent=state.tabs.length;
+    $('allCount').textContent=state.tabs.reduce((sum,a)=>sum+occupied(a),0).toLocaleString('en-US');
+    const capacity=state.tabs.reduce((sum,a)=>sum+a.pages.length*SIZE,0);
+    $('total').dataset.tip='总容量 230,400 格\n已开通 '+capacity.toLocaleString('en-US')+' 格\n128 个页签 × 20 页 × 90 格';
+    $('pageCount').textContent=visible().size;
+    $('addTab').disabled=state.tabs.length===MAX_TABS;
+    $('addTab').dataset.tip=$('addTab').disabled?'已达到 128 个页签':'新建页签 · 最多 128 个\n初始包含 1 页、独立电路和共享物品槽。';
+    $('addPage').disabled=t.pages.length===MAX_PAGES || emptyExtraPage(t);
+    $('addPage').dataset.tip=emptyExtraPage(t)?'新页尚未放入样板，离开时将自动删除':
+        t.pages.length===MAX_PAGES?'已达到 20 页':'新建样板页 · '+t.pages.length+' / 20\n每页 9 列 × 10 行，与同页签共用电路和物品。';
+    $('jump').innerHTML='<b>'+(t.page+1)+'</b> / '+t.pages.length+icon('down');
+    $('jump').dataset.tip='选择样板页 · 已建 '+t.pages.length+' / 20\n滚轮或 Page Up / Page Down 翻页';
+    $('prev').disabled=t.page===0; $('next').disabled=t.page===t.pages.length-1;
+    $('activeId').textContent='#'+tabId(state.active);
+    $('circuit').innerHTML='<span class="cell">'+(t.circuit?sprite(sprites[12]):icon('chip'))+'</span>'+
+        (t.circuit?'<b>'+t.circuit+'</b>':'未设置')+icon('down');
+    $('circuit').dataset.tip='虚拟编程电路板 · '+(t.circuit||'未设置')+'\n左键递增，右键递减，滚轮切换\nShift + 左键或下拉箭头选择\nShift + 右键清空';
+    setPressed('optimize',state.optimize); setPressed('terminal',state.terminal);
+    $('optimize').dataset.tip='样板优化 · '+(state.optimize?'已启用':'已禁用')+'\n作用于整台总成';
+    $('terminal').dataset.tip='在接口终端上'+(state.terminal?'显示':'隐藏')+'\n作用于整台总成';
+    $('order').hidden=!fromProxy;
+    $('order').querySelector('span').textContent=['正常','反转','随机'][state.order];
+    $('order').dataset.tip='镜像配方顺序\n'+['按总成顺序检查','按相反顺序检查','根据镜像位置固定随机顺序'][state.order];
+    setPressed('demo',state!==mine); setPressed('proxy',fromProxy);
+    $('demo').querySelector('span').textContent=state===mine?'示例布局':'返回我的布局';
+    refreshSlots();
+    if(updateTabs) renderList(reveal);
+    select(state.pick);
+}
+function closePanel() {
+    hideTip();
+    $('shade').hidden=true;
+    $('dialog').classList.remove('encoder');
+    $('dialog').replaceChildren();
+    $('machine').inert=false;
+    document.querySelector('footer').inert=false;
+}
+function openPanel(title) {
+    closePanel();
+    const panel=$('dialog');
+    const heading=document.createElement('h2');
+    heading.id='dialogTitle'; heading.textContent=title;
+    const close=key('',closePanel);
+    close.innerHTML=icon('close'); close.setAttribute('aria-label','关闭');
+    heading.append(close); panel.append(heading);
+    $('shade').hidden=false; $('notice').hidden=true;
+    $('machine').inert=true; document.querySelector('footer').inert=true;
+    close.focus({preventScroll:true});
+    return panel;
+}
+$('shade').onclick=e=>{if(e.target===$('shade')) closePanel();};
+function choices(title,count,label,apply,selected) {
+    const row=document.createElement('div');
+    row.className='choices';
+    for(let i=0;i<count;i++) {
+        const button=key(label(i),()=>{closePanel();apply(i);});
+        button.setAttribute('aria-pressed',String(selected===i)); row.append(button);
+    }
+    openPanel(title).append(row);
+    return row;
+}
+const formats={
+    crafting:{name:'九宫格样板',icon:'matrix',width:3,inputs:9,outputs:1},
+    processing:{name:'处理样板',icon:'tune',width:4,inputs:64,outputs:64},
+    ultimate:{name:'终极样板',icon:'stack',width:9,inputs:81,outputs:1}
+};
+const PROCESS_ROWS=10;
+function primaryStack(recipe) {
+    // The first populated output by slot number is the icon in the hatch.
+    return recipe.outputs.get(Math.min(...recipe.outputs.keys()));
+}
+// Preview fixtures for a whole-recipe transfer. No game or NEI connection.
+function sampleRecipe(mode) {
+    const inputs=new Map(),outputs=new Map();
+    if(mode==='processing') {
+        [[0,24],[1,12],[2,8],[4,16],[8,1],[12,2]].forEach(([item,qty],n)=>inputs.set(n,{item,qty}));
+        [[6,6],[7,2],[5,4]].forEach(([item,qty],n)=>outputs.set(n,{item,qty}));
+    } else {
+        const grid=mode==='crafting'?['.1.','141','.1.']:[
+            '...333...','..48484..','.4812184.','341252143','382565283',
+            '341252143','.4812184.','..48484..','...333...'
+        ];
+        [...grid.join('')].forEach((id,n)=>{if(id!=='.') inputs.set(n,{item:Number(id),qty:1});});
+        outputs.set(0,{item:mode==='crafting'?9:13,qty:1});
+    }
+    return {mode,inputs,outputs};
+}
+function openEncoder(index) {
+    const page=visible(), existing=page.get(index);
+    const panel=openPanel(existing?'编辑样板':'编写样板');
+    panel.classList.add('encoder');
+    const location=document.createElement('small');
+    location.textContent='#'+tabId(state.active)+'  /  第 '+(current().page+1)+' 页  /  第 '+(index+1)+' 格';
+    $('dialogTitle').insertBefore(location,$('dialogTitle').lastChild);
+    $('dialogTitle').insertAdjacentHTML('afterbegin',icon('pen'));
+    panel.append($('encoderTemplate').content.cloneNode(true));
+    $('blankStock').querySelector('img').src=blankSprite;
+
+    // Edits are isolated from the saved pattern and from the two other formats.
+    const drafts={},scrollRows={};
+    let mode=existing?.recipe?.mode || (existing?'processing':'crafting');
+    if(existing?.recipe) drafts[mode]=structuredClone(existing.recipe);
+    else if(existing) {
+        drafts[mode]={mode,inputs:new Map(),outputs:new Map([[0,{item:existing.item,qty:existing.qty}]])};
+    }
+    let copied=null;
+    const editor=$('slotEdit'), form=editor.querySelector('form');
+    items.forEach(([name],item)=>$('slotItem').add(new Option(name,item)));
+    function editSlot(cell,label,stack,apply) {
+        hideTip();
+        $('slotTitle').textContent=label;
+        $('slotItem').value=stack?.item ?? samples[state.pick] ?? 0;
+        $('amount').value=stack?.qty ?? 1;
+        editor.hidden=false;
+        for(const child of panel.children) child.inert=child!==editor;
+        $('amount').select();
+        function cancel() {
+            for(const child of panel.children) child.inert=false;
+            editor.hidden=true;
+            cell.focus({preventScroll:true});
+        }
+        $('cancelSlot').onclick=cancel;
+        editor.onclick=e=>{ if(e.target===editor) cancel(); };
+        form.onsubmit=e=>{
+            e.preventDefault();
+            apply({item:Number($('slotItem').value),qty:Number($('amount').value)});
+            cancel();
+        };
+    }
+    function updateStatus() {
+        const draft=drafts[mode];
+        for(const side of ['inputs','outputs']) $(side).querySelector('.side-title b').textContent=draft[side].size;
+        const ready=draft.inputs.size>0 && draft.outputs.size>0;
+        const outOfStock=state.blankPatterns===0;
+        const blocked=!existing && outOfStock;
+        $('blankCount').textContent=state.blankPatterns.toLocaleString('en-US');
+        $('blankStock').classList.toggle('empty',outOfStock);
+        $('writeRecipe').disabled=!ready || blocked;
+        $('resetRecipe').disabled=!existing && !draft.inputs.size && !draft.outputs.size;
+        $('writeStatus').classList.toggle('warning',blocked);
+        $('writeStatus').textContent=blocked?'AE 主网缺少空白样板':
+            ready?(existing?'修改复用原样板，清空归还主网':'写入消耗 1 张空白样板'):
+            !draft.inputs.size&&!draft.outputs.size?'从 NEI 填入配方':!draft.inputs.size?'请补充输入材料':'请补充产物';
+        if(formats[mode].outputs===1) {
+            $('outputs').querySelector('.single-output').textContent=draft.outputs.size?items[draft.outputs.get(0).item][0]:'选择产物';
+        }
+    }
+    function makeSide(side,title) {
+        const area=$(side), stacks=drafts[mode][side], count=formats[mode][side];
+        const width=count===1?1:formats[mode].width;
+        const process=mode==='processing';
+        area.innerHTML='<div class="side-title"><strong>'+title+'</strong><span><b></b> / '+count+'</span></div>'+
+            '<div class="recipe-window"><div class="recipe-grid"></div></div>';
+        const grid=area.querySelector('.recipe-grid');
+        grid.style.setProperty('--width',width);
+        if(count===1) {
+            grid.classList.add('single');
+            area.insertAdjacentHTML('beforeend','<span class="single-output"></span>');
+        }
+        for(let n=0;n<count;n++) {
+            const label=title+'格 '+(n+1);
+            function apply(stack) {
+                stacks.set(n,stack);
+                paint(); updateStatus();
+            }
+            const cell=key('',e=>{
+                const stack=stacks.get(n);
+                if(e.shiftKey) {
+                    if(stack) { copied={...stack}; tell('已复制 '+items[stack.item][0]+' × '+stack.qty); }
+                    else if(copied) apply({...copied});
+                    return;
+                }
+                editSlot(cell,label,stack,apply);
+            });
+            cell.className='cell';
+            cell.oncontextmenu=e=>{
+                e.preventDefault(); stacks.delete(n); paint(); updateStatus();
+            };
+            function paint() {
+                const value=stacks.get(n);
+                cell.innerHTML=stackIcon(value);
+                describe(cell,value?label+' · '+items[value.item][0]+' × '+value.qty+'\n左键编辑 · 右键清空 · Shift + 左键复制':label+'\n左键编辑 · Shift + 左键粘贴');
+            }
+            paint(); grid.append(cell);
+        }
+        if(process) attachScroll(area,grid,title,count,width,stacks);
+    }
+    function attachScroll(area,grid,title,count,width,stacks) {
+        grid.classList.add('scrollable');
+        const slider=document.createElement('input');
+        slider.type='range'; slider.className='row-scroll';
+        slider.min=0; slider.max=count/width-PROCESS_ROWS; slider.value=0;
+        slider.setAttribute('aria-label',title+'格滚动条');
+        slider.setAttribute('aria-orientation','vertical');
+        grid.after(slider);
+        const range=document.createElement('div');
+        range.className='row-range';
+        const position=document.createElement('span');
+        const end=key('',()=>move(Number(slider.value)===0?Number(slider.max):0));
+        end.className=''; range.append(position,end); area.append(range);
+        const pitch=grid.firstElementChild.offsetHeight;
+        function update(row) {
+            scrollRows[area.id]=row;
+            slider.value=row;
+            position.textContent='第 '+(row*width+1)+'–'+((row+PROCESS_ROWS)*width)+' 格';
+            slider.setAttribute('aria-valuetext',position.textContent);
+            end.textContent=row===0?'到底部':'回顶部';
+        }
+        function move(row) { grid.scrollTop=row*pitch; update(row); }
+        slider.oninput=()=>move(Number(slider.value));
+        grid.onscroll=()=>{
+            if(!grid.isConnected) return;
+            hideTip(); update(Math.round(grid.scrollTop/pitch));
+        };
+        // Reopen sparse patterns with their first occupied slot in view.
+        const first=stacks.size?Math.min(...stacks.keys()):0;
+        move(scrollRows[area.id] ?? (first>=width*PROCESS_ROWS?Number(slider.max):0));
+    }
+    function showMode(next) {
+        mode=next;
+        if(!drafts[mode]) drafts[mode]={mode,inputs:new Map(),outputs:new Map()};
+        for(const button of $('formats').children) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+        $('recipeLayout').dataset.mode=mode;
+        makeSide('inputs','输入'); makeSide('outputs','输出'); updateStatus();
+    }
+    for(const [id,format] of Object.entries(formats)) {
+        const button=key(format.name,()=>{if(mode!==id) showMode(id);});
+        button.insertAdjacentHTML('afterbegin',icon(format.icon));
+        button.dataset.mode=id;
+        button.dataset.tip=format.name+'\n'+(id==='processing'?'输入、输出各 64 格 · 4 列 × 16 行\n两侧可分别滚动，每次显示 10 行':
+            format.width+' × '+format.width+' 输入 · 1 个输出');
+        $('formats').append(button);
+    }
+    $('resetRecipe').innerHTML=icon('trash')+'清空';
+    $('resetRecipe').dataset.tip=existing?'清空当前格的样板，向 AE 主网归还 1 张空白样板':'清空当前配方草稿，不改变 AE 库存';
+    $('neiExample').onclick=()=>{
+        drafts[mode]=sampleRecipe(mode);
+        if(mode==='processing') scrollRows.inputs=scrollRows.outputs=0;
+        showMode(mode);
+    };
+    $('resetRecipe').onclick=()=>{
+        if(existing) {
+            closePanel();
+            clearAndReturnPattern(index);
+            return;
+        }
+        delete drafts[mode];
+        if(mode==='processing') scrollRows.inputs=scrollRows.outputs=0;
+        showMode(mode);
+    };
+    $('cancelRecipe').onclick=closePanel;
+    $('writeRecipe').innerHTML=icon('pattern')+(existing?'保存修改':'写入样板');
+    $('writeRecipe').onclick=()=>{
+        const recipe=drafts[mode];
+        if(!recipe.inputs.size||!recipe.outputs.size) return;
+        if(!existing) {
+            if(state.blankPatterns<=0) return updateStatus();
+            state.blankPatterns--;
+        }
+        page.set(index,{...primaryStack(recipe),recipe});
+        closePanel(); render();
+        tell((existing?'已修改':'已写入')+formats[mode].name+' · 第 '+(index+1)+' 格'+
+            (existing?'':' · AE 空白样板剩余 '+state.blankPatterns+' 张'));
+    };
+    showMode(mode);
+}
+function put(i,pattern) {
+    // A held encoded pattern can still be inserted directly.
+    if(pattern) {
+        if(state.pick===null || state.pick>=9) return openEncoder(i);
+        visible().set(i,{item:samples[state.pick],qty:1});
+        render();
+        return;
+    }
+    if(state.pick!==null) {
+        if(state.pick<9) return tell('请从物品栏选择普通物品');
+        return setShared(i,samples[state.pick]);
+    }
+    const row=choices('选择共享物品',items.length+1,
+        j=>j===items.length?'清空':'',j=>setShared(i,j===items.length?null:j),current().shared[i]);
+    row.style.gridTemplateColumns='repeat(4,72px)';
+    items.forEach(([name],j)=>{
+        const el=row.children[j]; el.innerHTML=sprite(sprites[j]); describe(el,name);
+    });
+    row.lastChild.style.gridColumn='1/-1';
+}
+function setShared(i,item) {
+    current().shared[i]=item;
+    render();
+}
+function clearAndReturnPattern(i) {
+    if(!visible().delete(i)) return;
+    const discarded=discardEmptyPage(current());
+    state.blankPatterns++;
+    tell('已归还 1 张空白样板至 AE 主网 · 现有 '+state.blankPatterns+' 张'+(discarded?' · 已删除空页':''));
+    render();
+}
+function rename() {
+    const panel=openPanel('重命名页签 #'+tabId(state.active));
+    const form=document.createElement('form'); form.className='row';
+    const field=document.createElement('input'); field.value=tabName(state.active); field.maxLength=18;
+    field.setAttribute('aria-label','页签名称');
+    const ok=key('确定',null); ok.classList.add('primary'); ok.type='submit';
+    form.append(field,ok); panel.append(form); field.select();
+    form.onsubmit=e=>{
+        e.preventDefault();
+        if(!field.value.trim()) return tell('请输入页签名称');
+        current().name=field.value.trim(); $('search').value=''; closePanel(); renderList(true);
+    };
+}
+$('rename').onclick=rename;
+function switchTab(n) {
+    if(state.active===n) return;
+    discardEmptyPage(current());
+    state.active=n; render(true);
+}
+$('tabs').addEventListener('dblclick',e=>{ if(e.target.closest('.tab')) rename(); });
+$('tabs').addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown' && e.key!=='ArrowUp') return;
+    e.preventDefault();
+    const row=e.target.closest('.tab-row');
+    if(!row) return;
+    const next=e.key==='ArrowDown'?row.nextElementSibling:row.previousElementSibling;
+    if(next) {
+        switchTab(Number(next.querySelector('.tab').dataset.n));
+        $('tabs').querySelector('[aria-selected=true]').focus({preventScroll:true});
+    }
+});
+$('search').oninput=()=>renderList(false);
+$('search').onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing) {
+        const hit=$('tabs').querySelector('.tab');
+        if(hit) {
+            $('search').value=''; $('search').blur();
+            const n=Number(hit.dataset.n);
+            if(n===state.active) renderList(true);
+            else switchTab(n);
+        }
+    }
+};
+$('addTab').onclick=()=>{
+    if(state.tabs.length>=MAX_TABS) return;
+    $('search').value='';
+    state.tabs.push(makeTab()); switchTab(state.tabs.length-1);
+};
+function flip(n) {
+    const t=current(), target=t.pages[n];
+    if(!target || n===t.page) return;
+    const discarded=discardEmptyPage(t);
+    t.page=t.pages.indexOf(target);
+    render(false,discarded);
+}
+$('prev').onclick=()=>flip(current().page-1);
+$('next').onclick=()=>flip(current().page+1);
+$('jump').onclick=()=>choices('选择样板页 · '+current().pages.length+' / 20',current().pages.length,i=>i+1,flip,current().page);
+$('addPage').onclick=()=>{
+    if(current().pages.length>=MAX_PAGES || emptyExtraPage(current())) return;
+    current().pages.push(new Map());
+    current().page=current().pages.length-1;
+    render();
+};
+function scroll(target,action) {
+    let last=0;
+    $(target).onwheel=e=>{
+        if(e.ctrlKey||!e.deltaY) return;
+        e.preventDefault();
+        if(e.timeStamp-last<80 && last) return;
+        last=e.timeStamp; action(Math.sign(e.deltaY));
+    };
+}
+scroll('patterns',delta=>flip(current().page+delta));
+scroll('strip',delta=>flip(current().page+delta));
+function changeCircuit(value) { current().circuit=(value+25)%25; render(); }
+$('circuit').onclick=e=>{
+    if(e.shiftKey||e.clientX>$('circuit').getBoundingClientRect().right-$('circuit').getBoundingClientRect().width*.22) {
+        choices('虚拟编程电路板',25,i=>i||'无',changeCircuit,current().circuit);
+    } else changeCircuit(current().circuit+1);
+};
+$('circuit').oncontextmenu=e=>{e.preventDefault();changeCircuit(e.shiftKey?0:current().circuit-1);};
+scroll('circuit',delta=>changeCircuit(current().circuit-delta));
+for(const id of ['optimize','terminal']) {
+    $(id).onclick=()=>{ state[id]=!state[id]; render(); tell($(id).dataset.tip.split('\n')[0]); };
+}
+$('return').onclick=()=>{
+    tell(state.pending?'模拟返还 '+state.pending+' 份缓存材料至 AE':'没有待返还的缓存材料');
+    state.pending=0;
+};
+function adjust(e,divide) {
+    e.preventDefault();
+    const tab=current(), pages=e.shiftKey?tab.pages:[visible()];
+    const factor=2;
+    let changed=0;
+    for(const page of pages) for(const data of page.values()) {
+        if(data.recipe) {
+            const recipe=data.recipe;
+            if(recipe.mode!=='processing') continue;
+            const stacks=[...recipe.inputs.values(),...recipe.outputs.values()];
+            if(stacks.some(s=>divide?s.qty%factor!==0:s.qty*factor>1024)) continue;
+            for(const stack of stacks) stack.qty=divide?stack.qty/factor:stack.qty*factor;
+            data.qty=primaryStack(recipe).qty;
+            changed++;
+            continue;
+        }
+        const next=divide?Math.max(1,data.qty/factor):Math.min(1024,data.qty*factor);
+        if(next!==data.qty) { data.qty=next; changed++; }
+    }
+    refreshSlots();
+    const scope=e.shiftKey?'当前页签全部 '+pages.length+' 页':'第 '+(tab.page+1)+' 页';
+    tell(scope+' · '+(changed?changed+' 张处理样板已'+(divide?'减半':'翻倍'):'没有可调整的样板'));
+}
+$('double').onclick=e=>adjust(e,false);
+$('double').oncontextmenu=e=>adjust(e,true);
+$('proxy').onclick=()=>{ fromProxy=!fromProxy;render(); };
+$('order').onclick=()=>{ state.order=(state.order+1)%3;render(); };
+$('turnMotion').onclick=()=>{
+    turnsEnabled=!turnsEnabled;
+    setPressed('turnMotion',turnsEnabled);
+    $('turnMotion').querySelector('span').textContent='翻页动画 · '+(turnsEnabled?'开':'关');
+    if(!turnsEnabled && activeTurns.size) refreshSlots();
+};
+$('demo').onclick=()=>{
+    if(!example) example=makeExample();
+    discardEmptyPage(current());
+    state=state===mine?example:mine;
+    $('search').value=''; render(true);
+};
+function help() {
+    openPanel('操作说明 · 本地预览').insertAdjacentHTML('beforeend',
+        '<p><b>页签</b>　左下角新建，最多 128 个。按编号或名称搜索，双击页签或点铅笔改名。</p>'+
+        '<p><b>删除页签</b>　清空全部样板、共享物品和虚拟电路后，点击页签右侧的垃圾桶。至少保留一个页签。</p>'+
+        '<p><b>样板页</b>　右上角 + 新建，每个页签最多 20 页。点页码跳转，滚轮或 Page Up / Down 翻页。</p>'+
+        '<p><b>空页</b>　第 1 页始终保留。其他页清空最后一张样板时自动删除。新页未放入样板就离开，也会自动删除。</p>'+
+        '<p><b>编写样板</b>　空手左键点击样板格，选好格式后点击「模拟 NEI 填入」试用示例配方。左键修改单格，右键清空。处理样板每侧 64 格，可分别滚动。</p>'+
+        '<p><b>AE 空白样板</b>　所有页签共用主网库存。写入新样板消耗 1 张，修改沿用原样板。编辑时点「清空」会归还 1 张空白样板。取消或清空未写入的草稿不影响库存。</p>'+
+        '<p><b>物品</b>　选取物品栏中的样板或物品后可连续放入，Esc 取消选取。右键清空共享物品槽。</p>'+
+        '<p><b>电路</b>　左右键或滚轮切换，Shift + 左键选择，Shift + 右键清空。同页签下的样板共用电路和 4 × 4 个物品槽。</p>'+
+        '<p><b>双倍样板</b>　左键翻倍，右键减半。默认只调整当前样板页的处理样板，按住 Shift 可调整当前页签的全部样板页。数量范围为 1 至 1024。</p>'+
+        '<p><b>示例布局</b>　可独立试用 128 个页签。镜像入口可预览 2.9.2 的配方顺序按钮。</p>'+
+        '<p>全部操作仅用于界面演示，未连接游戏或 AE 网络。刷新即重置。</p>');
+}
+$('help').onclick=help;
+document.addEventListener('keydown',e=>{
+    if(e.isComposing) return;
+    if(e.key==='Escape') {
+        if($('slotEdit') && !$('slotEdit').hidden) $('cancelSlot').click();
+        else if(!$('shade').hidden) closePanel();
+        else if(document.activeElement===$('search')) {
+            $('search').value=''; $('search').blur(); renderList(true);
+        } else select(null);
+        return;
+    }
+    if(e.key==='F1') {
+        e.preventDefault();
+        if($('shade').hidden) help(); else closePanel();
+        return;
+    }
+    if(!$('shade').hidden||e.target.tagName==='INPUT') return;
+    if(e.key==='PageUp'||e.key==='PageDown') {
+        e.preventDefault(); flip(current().page+(e.key==='PageUp'?-1:1));
+    }
+});
+render();
+</script>
+</body>
+</html>
