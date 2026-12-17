@@ -1,14 +1,14 @@
 # ElinarIDEA
 
-收集 Elinar 尚未在游戏里实现的构想。这里有两份可以离线操作的网页原型，一份用来编写和管理样板，一份用来拆看终局机器的结构。
+收集 Elinar 尚未在游戏里实现的构想。三个离线网页原型可以用来编写样板、拆看终局机器的结构，或在多方块机器上试装舱室。
 
-**[下载两个 Demo 和设计文档](https://github.com/salieelinar/ElinarIDEA/archive/refs/heads/main.zip)** · 解压后双击各目录里的 `index.html`，无需安装游戏或搭建服务器。
+**[下载三个 Demo 和设计文档](https://github.com/salieelinar/ElinarIDEA/archive/refs/heads/main.zip)** · 解压后双击各目录里的 `index.html`，无需安装游戏或搭建服务器。
 
-| [终极样板总成](demos/ultimate-pattern/) | [视界魔方](demos/horizon-cube/) |
-| --- | --- |
-| [![终极样板总成示例布局](demos/ultimate-pattern/preview.png)](demos/ultimate-pattern/) | [![视界魔方右前上角剖面](demos/horizon-cube/preview.png)](demos/horizon-cube/) |
-| 点「示例布局」试用 128 个页签，或在空格中编写第一张样板。 | 点「整机剖面」切开外壳，查看磁悬支座和十三道磁环。 |
-| [HTML 源文件](demos/ultimate-pattern/index.html) · [操作说明](demos/ultimate-pattern/README.md) | [HTML 源文件](demos/horizon-cube/index.html) · [终局机器设定](demos/horizon-cube/README.md) |
+| [终极样板总成](demos/ultimate-pattern/) | [视界魔方](demos/horizon-cube/) | [全息投影仪](demos/hatch-projector/) |
+| --- | --- | --- |
+| [![终极样板总成示例布局](demos/ultimate-pattern/preview.png)](demos/ultimate-pattern/) | [![视界魔方右前上角剖面](demos/horizon-cube/preview.png)](demos/horizon-cube/) | [![亚稳态黑洞遏制场第 17 层](demos/hatch-projector/preview.png)](demos/hatch-projector/) |
+| 点「示例布局」试用 128 个页签，或在空格中编写第一张样板。 | 点「整机剖面」切开外壳，查看磁悬支座和十三道磁环。 | 剖开亚稳态黑洞遏制场试装舱室，或切换到真空冷冻机的六面投影。 |
+| [HTML 源文件](demos/ultimate-pattern/index.html) · [操作说明](demos/ultimate-pattern/README.md) | [HTML 源文件](demos/horizon-cube/index.html) · [终局机器设定](demos/horizon-cube/README.md) | [HTML 源文件](demos/hatch-projector/index.html) · [操作说明](demos/hatch-projector/README.md) |
 
 ## 机器怎样知道该生产什么？
 
